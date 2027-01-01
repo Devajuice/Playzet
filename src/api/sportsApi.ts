@@ -6,6 +6,7 @@ const LEAGUE_ENDPOINTS: Record<string, string> = {
   'serie-a': '/api/espn/soccer/ita.1/standings',
   'bundesliga': '/api/espn/soccer/ger.1/standings',
   'mls': '/api/espn/soccer/usa.1/standings',
+  'saudi-pro-league': '/api/espn/soccer/ksa.1/standings',
 };
 
 interface EspnStat {
@@ -107,6 +108,7 @@ const SCOREBOARD_ENDPOINTS: Record<string, string> = {
   'serie-a': '/api/espn-site/soccer/ita.1/scoreboard',
   'bundesliga': '/api/espn-site/soccer/ger.1/scoreboard',
   'mls': '/api/espn-site/soccer/usa.1/scoreboard',
+  'saudi-pro-league': '/api/espn-site/soccer/ksa.1/scoreboard',
 };
 
 interface EspnCompetitor {

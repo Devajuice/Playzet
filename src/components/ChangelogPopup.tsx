@@ -1,18 +1,36 @@
 import { useEffect, useState } from 'react';
-import { Sparkles, X } from 'lucide-react';
+import { ChevronDown, Sparkles, X } from 'lucide-react';
 
-const STORAGE_KEY = 'playzet_changelog_seen_v2';
+type ChangelogEntry = {
+  version: string;
+  changes: string[];
+};
 
-const CHANGES = [
-  'Playzet rebrand: a new multi-sport home for Football, Cricket, and Formula 1.',
-  'Football added: Premier League, La Liga, Serie A, Bundesliga, and MLS with league tables, fixtures, and streams.',
-  'Cricket added: International Tests/ODIs/T20s and IPL sections with fixtures and tables.',
-  'Live auto-updates: football standings/fixtures and cricket fixtures now refresh automatically (international-only cricket fixtures + IPL when in season).',
-  'Mobile and UI improvements across the site, with F1 kept in its own dedicated section.',
+const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: 'v2.1',
+    changes: [
+      'Saudi Pro League added to Football, with live standings, fixtures, and streams.',
+    ],
+  },
+  {
+    version: 'v2',
+    changes: [
+      'Playzet rebrand: a new multi-sport home for Football, Cricket, and Formula 1.',
+      'Football added: Premier League, La Liga, Serie A, Bundesliga, and MLS with league tables, fixtures, and streams.',
+      'Cricket added: International Tests/ODIs/T20s and IPL sections with fixtures and tables.',
+      'Live auto-updates: football standings/fixtures and cricket fixtures now refresh automatically (international-only cricket fixtures + IPL when in season).',
+      'Mobile and UI improvements across the site, with F1 kept in its own dedicated section.',
+    ],
+  },
 ];
+
+const LATEST = CHANGELOG[0]!;
+const STORAGE_KEY = `playzet_changelog_seen_${LATEST.version}`;
 
 export default function ChangelogPopup() {
   const [open, setOpen] = useState(false);
+  const [showPrevious, setShowPrevious] = useState(false);
 
   useEffect(() => {
     try {
@@ -32,6 +50,8 @@ export default function ChangelogPopup() {
   };
 
   if (!open) return null;
+
+  const previous = CHANGELOG.slice(1);
 
   return (
     <div className="fixed inset-0 z-[80] flex items-end justify-center p-4 sm:items-center sm:p-6">
@@ -57,7 +77,9 @@ export default function ChangelogPopup() {
               <div>
                 <p className="font-mono text-[10px] font-semibold tracking-[0.16em] text-mist-400 uppercase">What’s new</p>
                 <h2 className="mt-1 font-display text-2xl font-black tracking-[-0.04em] text-mist-50">Playzet updates</h2>
-                <p className="mt-1.5 text-[13px] leading-relaxed text-mist-400">Major improvements across sports, fixtures, and mobile experience.</p>
+                <p className="mt-1.5 text-[13px] leading-relaxed text-mist-400">
+                  Latest changes in {LATEST.version}.
+                </p>
               </div>
             </div>
             <button
@@ -71,7 +93,7 @@ export default function ChangelogPopup() {
           </div>
 
           <ul className="mt-5 space-y-3">
-            {CHANGES.map((item) => (
+            {LATEST.changes.map((item) => (
               <li key={item} className="flex items-start gap-3 text-[13px] leading-relaxed text-mist-200">
                 <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-f1-red" />
                 <span>{item}</span>
@@ -79,8 +101,43 @@ export default function ChangelogPopup() {
             ))}
           </ul>
 
+          {previous.length > 0 && (
+            <div className="mt-5 border-t border-line/[0.06] pt-4">
+              <button
+                type="button"
+                onClick={() => setShowPrevious((v) => !v)}
+                className="inline-flex items-center gap-2 font-mono text-[10px] font-semibold tracking-[0.1em] text-mist-400 uppercase transition-colors hover:text-mist-100"
+                aria-expanded={showPrevious}
+                aria-controls="previous-changelogs"
+              >
+                <ChevronDown className={`size-3.5 transition-transform ${showPrevious ? 'rotate-180' : ''}`} />
+                {showPrevious ? 'Hide previous updates' : 'View previous updates'}
+              </button>
+
+              {showPrevious && (
+                <div id="previous-changelogs" className="mt-4 space-y-4">
+                  {previous.map((entry) => (
+                    <div key={entry.version}>
+                      <p className="mb-2 font-mono text-[10px] font-semibold tracking-[0.12em] text-mist-500 uppercase">
+                        {entry.version}
+                      </p>
+                      <ul className="space-y-2.5">
+                        {entry.changes.map((item) => (
+                          <li key={item} className="flex items-start gap-3 text-[12px] leading-relaxed text-mist-400">
+                            <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-mist-500" />
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
           <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <p className="font-mono text-[10px] tracking-[0.08em] text-mist-500 uppercase">Playzet v2</p>
+            <p className="font-mono text-[10px] tracking-[0.08em] text-mist-500 uppercase">Playzet {LATEST.version}</p>
             <button
               type="button"
               onClick={close}

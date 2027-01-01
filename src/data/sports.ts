@@ -73,6 +73,7 @@ export const footballLeagues: League[] = [
   { id: 'serie-a', sport: 'football', name: 'Serie A', shortName: 'Serie A', country: 'Italy', color: '#008FD7', description: 'Italy’s top league — tactics, history, and iconic clubs.', badge: 'SA', format: 'League' },
   { id: 'bundesliga', sport: 'football', name: 'Bundesliga', shortName: 'BUN', country: 'Germany', color: '#D20515', description: 'German top flight — intensity, fans, and relentless pace.', badge: 'BL', format: 'League' },
   { id: 'mls', sport: 'football', name: 'Major League Soccer', shortName: 'MLS', country: 'USA', color: '#1A3D6E', description: 'North America’s premier soccer league — growing fast.', badge: 'MLS', format: 'League' },
+  { id: 'saudi-pro-league', sport: 'football', name: 'Saudi Pro League', shortName: 'SPL', country: 'Saudi Arabia', color: '#1A8F4C', description: 'Saudi Arabia’s top flight — star power and a new era of football.', badge: 'SPL', format: 'League' },
 ];
 
 export const cricketCompetitions: League[] = [
@@ -124,6 +125,8 @@ export const footballMatches: Match[] = [
   { id: 'bundes-2', sport: 'football', leagueId: 'bundesliga', home: 'Bayer Leverkusen', away: 'RB Leipzig', date: '2027-01-04T14:30:00Z', venue: 'BayArena', status: 'upcoming', streams: mkFootballStreams('Bundesliga') },
   { id: 'mls-1', sport: 'football', leagueId: 'mls', home: 'Inter Miami', away: 'LA Galaxy', date: '2027-01-04T00:30:00Z', venue: 'Chase Stadium', status: 'upcoming', streams: mkFootballStreams('MLS') },
   { id: 'mls-2', sport: 'football', leagueId: 'mls', home: 'LAFC', away: 'Seattle Sounders', date: '2027-01-05T03:00:00Z', venue: 'BMO Stadium', status: 'upcoming', streams: mkFootballStreams('MLS') },
+  { id: 'spl-1', sport: 'football', leagueId: 'saudi-pro-league', home: 'Al Hilal', away: 'Al Nassr', date: '2027-01-04T17:00:00Z', venue: 'Kingdom Arena', status: 'upcoming', note: 'Riyadh Derby', streams: mkFootballStreams('SPL') },
+  { id: 'spl-2', sport: 'football', leagueId: 'saudi-pro-league', home: 'Al Ahli', away: 'Al Ittihad', date: '2027-01-05T17:00:00Z', venue: 'King Abdullah Sports City', status: 'upcoming', note: 'Jeddah Derby', streams: mkFootballStreams('SPL') },
 ];
 
 export const footballStandings: Record<string, StandingRow[]> = {
@@ -164,6 +167,13 @@ export const footballStandings: Record<string, StandingRow[]> = {
     { pos: 3, team: 'LAFC', played: 20, won: 11, drawn: 5, lost: 4, gd: '+12', points: 38, form: ['W','L','W','D','W'] },
     { pos: 4, team: 'Columbus Crew', played: 20, won: 10, drawn: 6, lost: 4, gd: '+9', points: 36, form: ['D','W','D','W','W'] },
     { pos: 5, team: 'Seattle Sounders', played: 20, won: 9, drawn: 6, lost: 5, gd: '+7', points: 33, form: ['W','D','L','W','D'] },
+  ],
+  'saudi-pro-league': [
+    { pos: 1, team: 'Al Hilal', played: 17, won: 14, drawn: 2, lost: 1, gd: '+32', points: 44, form: ['W','W','W','D','W'] },
+    { pos: 2, team: 'Al Nassr', played: 17, won: 12, drawn: 3, lost: 2, gd: '+24', points: 39, form: ['W','W','L','W','W'] },
+    { pos: 3, team: 'Al Ahli', played: 17, won: 11, drawn: 3, lost: 3, gd: '+18', points: 36, form: ['W','D','W','W','L'] },
+    { pos: 4, team: 'Al Ittihad', played: 17, won: 9, drawn: 4, lost: 4, gd: '+10', points: 31, form: ['D','W','L','W','D'] },
+    { pos: 5, team: 'Al Ettifaq', played: 17, won: 8, drawn: 5, lost: 4, gd: '+6', points: 29, form: ['W','D','D','W','L'] },
   ],
 };
 
