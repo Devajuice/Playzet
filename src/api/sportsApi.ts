@@ -516,7 +516,183 @@ async function fetchLeagueScoreboard(leagueId: string): Promise<EspnEvent[]> {
   return (data.events ?? []).filter((e) => e && e.name && e.date);
 }
 
-export async function getCricketMatches(competitionId: string): Promise<LiveCricketMatch[]> {
+/* ------------------------------------------------------------------ */
+/* Crex (goscorer/crickapi) - primary cricket source                  */
+/* ------------------------------------------------------------------ */
+
+interface CrexMatch {
+  b?: string; // team 1 key
+  c?: string; // team 2 key
+  q?: string; // series key (prefixed with ^)
+  e?: string; // match label
+  fo?: string; // format
+  ti?: number; // start time ms
+  d?: number; // status indicator
+  ifs?: string; // status flag
+  res?: string; // result
+  v?: string; // venue key
+  g?: number; // gender (1 male, 0 female)
+  j?: string; k?: string; l?: string; m?: string; // innings scores
+}
+
+interface CrexMappingItem {
+  f_key?: string;
+  n?: string;
+  sn?: string;
+  tour?: number;
+}
+
+interface CrexMappingResponse {
+  p?: CrexMappingItem[];
+  t?: CrexMappingItem[];
+  v?: CrexMappingItem[];
+  s?: CrexMappingItem[];
+  u?: CrexMappingItem[];
+}
+
+function cleanSeriesKey(key: string | undefined): string {
+  return (key || '').replace(/^\^/, '').trim();
+}
+
+function mapCrexStatus(m: CrexMatch): 'live' | 'upcoming' | 'finished' {
+  const res = (m.res || '').trim();
+  const ifs = (m.ifs || '').toUpperCase();
+  const d = Number(m.d || 0);
+  if (ifs === 'L' || ifs === 'LIVE') return 'live';
+  if (d === 1 && !res) return 'upcoming';
+  if (res) return 'finished';
+  if (d >= 2) return 'finished';
+  return 'upcoming';
+}
+
+function normalizeCrexFormat(fo: string | undefined): string {
+  const t = (fo || '').toLowerCase();
+  if (t.includes('t20')) return 'T20';
+  if (t.includes('odi') || t.includes('one day') || t.includes('list a')) return 'ODI';
+  if (t.includes('test') || t.includes('multi day')) return 'Test';
+  return fo || 'Match';
+}
+
+function isIplSeriesName(name: string): boolean {
+  return /indian premier league|\bipl\b/i.test(name);
+}
+
+function isInternationalSeries(name: string, tour: number | undefined): boolean {
+  if (tour === 1) return true;
+  return /world cup|\bwtc\b|world test championship|asia cup|champions trophy|\bicc\b|test series|odi series|t20i series/i.test(name);
+}
+
+function crexCompetitionId(format: string, seriesName: string): string {
+  if (isIplSeriesName(seriesName)) return 'ipl';
+  if (format === 'Test') return 'international-test';
+  if (format === 'ODI') return 'international-odi';
+  return 'international-t20';
+}
+
+async function fetchCrexMapping(matches: Record<string, CrexMatch>): Promise<CrexMappingResponse> {
+  const series = new Set<string>();
+  const teams = new Set<string>();
+  const venues = new Set<string>();
+  for (const m of Object.values(matches)) {
+    const s = cleanSeriesKey(m.q);
+    if (s) series.add(s);
+    if (m.b) teams.add(m.b);
+    if (m.c) teams.add(m.c);
+    if (m.v) venues.add(m.v);
+  }
+  const body = {
+    s: Array.from(series),
+    t: Array.from(teams),
+    v: Array.from(venues),
+    p: [],
+    u: [],
+    lc: 'en',
+  };
+  const res = await fetch('/api/crex-map/mapping/getHomeMapData', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) throw new Error(`Crex mapping failed (${res.status})`);
+  return await res.json() as CrexMappingResponse;
+}
+
+function indexMapping(items: CrexMappingItem[] | undefined): Map<string, CrexMappingItem> {
+  const map = new Map<string, CrexMappingItem>();
+  for (const item of items ?? []) {
+    if (item.f_key) map.set(item.f_key, item);
+  }
+  return map;
+}
+
+async function getCrexCricketMatches(competitionId: string): Promise<LiveCricketMatch[]> {
+  const res = await fetch('/api/crex/getLiveMatches', { headers: { Accept: 'application/json' } });
+  if (!res.ok) throw new Error(`Crex matches request failed (${res.status})`);
+  const data = await res.json() as Record<string, CrexMatch>;
+  if (!data || typeof data !== 'object') throw new Error('Invalid Crex response');
+
+  const mapping = await fetchCrexMapping(data);
+  const seriesMap = indexMapping(mapping.s);
+  const teamMap = indexMapping(mapping.t);
+  const venueMap = indexMapping(mapping.v);
+
+  const out: LiveCricketMatch[] = [];
+  for (const [id, m] of Object.entries(data)) {
+    if (!m || typeof m !== 'object') continue;
+    const seriesKey = cleanSeriesKey(m.q);
+    const series = seriesMap.get(seriesKey);
+    const seriesName = series?.n || series?.sn || seriesKey;
+    const format = normalizeCrexFormat(m.fo);
+    const isIpl = isIplSeriesName(seriesName);
+    const isIntl = isInternationalSeries(seriesName, series?.tour);
+
+    if (!isIpl && !isIntl) continue;
+    // Only international + IPL
+    const compId = crexCompetitionId(format, seriesName);
+    if (competitionId === 'ipl' && !isIpl) continue;
+    if (competitionId !== 'ipl') {
+      if (isIpl) continue;
+      if (competitionId === 'international-test' && compId !== 'international-test') continue;
+      if (competitionId === 'international-odi' && compId !== 'international-odi') continue;
+      if (competitionId === 'international-t20' && compId !== 'international-t20') continue;
+    }
+
+    const home = teamMap.get(m.b || '');
+    const away = teamMap.get(m.c || '');
+    const venue = venueMap.get(m.v || '');
+    const homeName = home?.n || home?.sn || m.b || 'TBA';
+    const awayName = away?.n || away?.sn || m.c || 'TBA';
+    const teams = `${homeName} vs ${awayName}`;
+    const name = seriesName && m.e ? `${seriesName} - ${m.e}` : (seriesName || teams);
+    const result = (m.res || '').trim() || undefined;
+    const status = mapCrexStatus(m);
+
+    out.push({
+      id: `crex-${id}`,
+      name,
+      teams,
+      date: m.ti ? new Date(m.ti).toISOString() : new Date().toISOString(),
+      venue: venue?.n || '',
+      status,
+      result,
+      format: isIpl ? 'T20' : format,
+      competitionId: compId,
+    });
+  }
+
+  const filtered = out
+    .filter((m) => {
+      if (m.status === 'live' || m.status === 'upcoming') return true;
+      const t = new Date(m.date).getTime();
+      return t >= Date.now() - 3 * 24 * 3600_000;
+    })
+    .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+
+  if (filtered.length === 0) throw new Error('No Crex fixtures available');
+  return filtered.slice(0, 30);
+}
+
+async function getEspnCricketMatches(competitionId: string): Promise<LiveCricketMatch[]> {
   // Scorepanel is the most reliable live source for current/upcoming cricket.
   const scorepanelEvents = await fetchScorepanelEvents();
 
@@ -553,4 +729,13 @@ export async function getCricketMatches(competitionId: string): Promise<LiveCric
   if (competitionId === 'international-t20') return parsed.filter((m) => isT20(m) && !isIpl(m));
 
   return parsed;
+}
+
+export async function getCricketMatches(competitionId: string): Promise<LiveCricketMatch[]> {
+  // Prefer Crex (requested) for international + IPL; fall back to ESPN.
+  try {
+    return await getCrexCricketMatches(competitionId);
+  } catch {
+    return getEspnCricketMatches(competitionId);
+  }
 }

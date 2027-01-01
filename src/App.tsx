@@ -15,6 +15,7 @@ const Home = lazy(() => import('./pages/Home'));
 const Football = lazy(() => import('./pages/Football'));
 const Cricket = lazy(() => import('./pages/Cricket'));
 const F1Home = lazy(() => import('./pages/F1Home'));
+const LiveSports = lazy(() => import('./pages/LiveSports'));
 const Stream = lazy(() => import('./pages/Stream'));
 const Standings = lazy(() => import('./pages/Standings'));
 const RaceCalendar = lazy(() => import('./pages/RaceCalendar'));
@@ -64,6 +65,7 @@ function AppRoutes() {
               <Route path="/home" element={<Home />} />
               <Route path="/football" element={<Football />} />
               <Route path="/cricket" element={<Cricket />} />
+              <Route path="/live" element={<LiveSports />} />
               <Route path="/f1" element={<F1Home />} />
               <Route path="/stream" element={<Stream />} />
 

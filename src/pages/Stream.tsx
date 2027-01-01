@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ComponentProps } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { streamServers as f1Servers } from '../data/streamServers';
+import { liveNetworkSources } from '../data/liveStreams';
 import { getSessionMeta, isRaceSession } from '../data/sessions';
 import { useSession } from '../context/SessionContext';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
@@ -42,6 +43,15 @@ function normalizeSources(sources: { id: string | number; name: string; url: str
   }));
 }
 
+function isDirectVideoUrl(url: string): boolean {
+  try {
+    const path = new URL(url).pathname.toLowerCase();
+    return /\.(m3u8|mp4|webm|ogg)$/.test(path);
+  } catch {
+    return /\.(m3u8|mp4|webm|ogg)(\?|#|$)/i.test(url);
+  }
+}
+
 export default function Stream() {
   const [params] = useSearchParams();
   const sport = params.get('sport'); // football | cricket | f1 | null
@@ -55,12 +65,30 @@ export default function Stream() {
 
   const context = useMemo(() => {
     if (customSrc) {
+      const isLive = sport === 'live';
+      const liveSources = normalizeSources(liveNetworkSources);
+      const customSource: Source = { id: 'custom', name: titleParam || 'Custom source', url: customSrc, note: isLive ? 'Live network' : 'Custom URL' };
+      const sources = isLive
+        ? [customSource, ...liveSources.filter((s) => s.url !== customSrc)]
+        : [customSource];
       return {
         title: titleParam || 'Custom stream',
-        backTo: '/home',
-        backLabel: 'Back to home',
-        sources: [{ id: 'custom', name: titleParam || 'Custom source', url: customSrc, note: 'Custom URL' }] as Source[],
-        mode: 'custom' as const,
+        backTo: isLive ? '/live' : '/home',
+        backLabel: isLive ? 'Back to live sports' : 'Back to home',
+        sources,
+        mode: isLive ? ('live' as const) : ('custom' as const),
+      };
+    }
+
+    if (sport === 'live') {
+      const title = titleParam || 'Live Sports';
+      return {
+        title,
+        backTo: '/live',
+        backLabel: 'Back to live sports',
+        sources: normalizeSources(liveNetworkSources),
+        mode: 'live' as const,
+        subtitle: 'Multi-sport live networks',
       };
     }
 
@@ -137,9 +165,12 @@ export default function Stream() {
   const [health, setHealth] = useState<Record<string, Health>>({});
 
   const iframeRef = useRef<HTMLIFrameElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const controlsTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const loadTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const directVideo = isDirectVideoUrl(active.url);
 
   const probe = useCallback(async (servers: Source[]) => {
     setHealth(Object.fromEntries(servers.map((s) => [s.id, 'checking' as Health])));
@@ -219,6 +250,16 @@ export default function Stream() {
   }, [showToast]);
 
   const requestPiP = useCallback(() => {
+    const direct = videoRef.current;
+    if (direct) {
+      if (!document.pictureInPictureEnabled) {
+        showToast('Picture-in-picture is not supported in this browser');
+        return;
+      }
+      void direct.requestPictureInPicture().catch(() => { showToast('PiP was refused for this stream'); });
+      return;
+    }
+
     const iframe = iframeRef.current;
     if (!iframe) return;
     try {
@@ -262,20 +303,47 @@ export default function Stream() {
 
   return (
     <div className="relative h-dvh w-full overflow-hidden bg-ink-950">
-      <iframe
-        ref={iframeRef}
-        key={active.id + active.url}
-        src={active.url}
-        title={`${active.name} stream`}
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-        allowFullScreen
-        onLoad={() => {
-          setLoading(false);
-          setStalled(false);
-          if (loadTimer.current) clearTimeout(loadTimer.current);
-        }}
-        className={cn('absolute inset-0 size-full border-0 transition-opacity duration-500', loading || stalled ? 'opacity-0' : 'opacity-100')}
-      />
+      {directVideo ? (
+        <video
+          ref={videoRef}
+          key={active.id + active.url}
+          src={active.url}
+          controls
+          autoPlay
+          playsInline
+          className={cn('absolute inset-0 size-full bg-black transition-opacity duration-500', loading || stalled ? 'opacity-0' : 'opacity-100')}
+          onLoadedData={() => {
+            setLoading(false);
+            setStalled(false);
+            if (loadTimer.current) clearTimeout(loadTimer.current);
+          }}
+          onCanPlay={() => {
+            setLoading(false);
+            setStalled(false);
+            if (loadTimer.current) clearTimeout(loadTimer.current);
+          }}
+          onError={() => {
+            setLoading(false);
+            setStalled(true);
+            if (loadTimer.current) clearTimeout(loadTimer.current);
+          }}
+        />
+      ) : (
+        <iframe
+          ref={iframeRef}
+          key={active.id + active.url}
+          src={active.url}
+          title={`${active.name} stream`}
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowFullScreen
+          onLoad={() => {
+            setLoading(false);
+            setStalled(false);
+            if (loadTimer.current) clearTimeout(loadTimer.current);
+          }}
+          className={cn('absolute inset-0 size-full border-0 transition-opacity duration-500', loading || stalled ? 'opacity-0' : 'opacity-100')}
+        />
+      )}
 
       <span aria-hidden className={cn('pointer-events-none absolute inset-x-0 top-0 h-28 bg-linear-to-b from-ink-950/70 to-transparent transition-opacity duration-400', showControls ? 'opacity-100' : 'opacity-0')} />
       <span aria-hidden className={cn('pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-linear-to-t from-ink-950/75 to-transparent transition-opacity duration-400', showControls ? 'opacity-100' : 'opacity-0')} />

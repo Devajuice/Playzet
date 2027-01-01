@@ -8,6 +8,21 @@ type ChangelogEntry = {
 
 const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v2.4',
+    changes: [
+      'Live Sports added: a new /live page with on-page embedded stream players and a switchable live-network source list (sourced from Champagne Wiki).',
+      'Stream player improvements: supports live/custom embed sources, custom embed or m3u8 URL playback, and better full-player fallbacks.',
+      'Football and cricket default stream sources updated to curated live-network options.',
+      'Added a dismissible in-development notice on site load.',
+    ],
+  },
+  {
+    version: 'v2.3',
+    changes: [
+      'Cricket fixtures (International + IPL) now use Crex as the primary data source, with ESPN fallback for reliability.',
+    ],
+  },
+  {
     version: 'v2.2',
     changes: [
       'UEFA Champions League added to Football, with standings, fixtures, and streams.',

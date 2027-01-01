@@ -86,31 +86,33 @@ export const cricketCompetitions: League[] = [
 
 /* Default sports stream channels. These are configurable sources shown in the player. */
 export const defaultFootballStreams: StreamSource[] = [
-  { id: 'fb-1', name: 'Football Stream 1', url: 'https://livetv.sx/enx/', language: 'Multi', quality: 'HD' },
-  { id: 'fb-2', name: 'Football Stream 2', url: 'https://www.viprow.nu/sports-football-online', language: 'Multi', quality: 'HD' },
-  { id: 'fb-3', name: 'Football Stream 3', url: 'https://sportsurge.net/#/groups/0', language: 'EN', quality: 'HD' },
+  { id: 'fb-fsl', name: 'FreeStreamsLive', url: 'https://freestreams-live.my/', language: 'Multi', quality: 'HD' },
+  { id: 'fb-daddy', name: 'DaddyLive', url: 'https://thedaddy.li/', language: 'Multi', quality: 'HD' },
+  { id: 'fb-sportsbite', name: 'SportsBite', url: 'https://sportsbite.org/', language: 'Multi', quality: 'HD' },
+  { id: 'fb-roxie', name: 'RoxieStreams', url: 'https://roxiestreams.su/', language: 'Multi', quality: 'HD' },
+  { id: 'fb-vipleague', name: 'VIPLeague', url: 'https://vipleague.li/', language: 'Multi', quality: 'HD' },
+  { id: 'fb-streamfree', name: 'Streamfree', url: 'https://streamfree.top/', language: 'Multi', quality: 'HD' },
+  { id: 'fb-1', name: 'LiveTV', url: 'https://livetv.sx/enx/', language: 'Multi', quality: 'HD' },
+  { id: 'fb-2', name: 'VIPRow Football', url: 'https://www.viprow.nu/sports-football-online', language: 'Multi', quality: 'HD' },
 ];
 
 export const defaultCricketStreams: StreamSource[] = [
-  { id: 'cr-1', name: 'Cricket Stream 1', url: 'https://livetv.sx/enx/', language: 'Multi', quality: 'HD' },
-  { id: 'cr-2', name: 'Cricket Stream 2', url: 'https://www.viprow.nu/sports-cricket-online', language: 'Multi', quality: 'HD' },
-  { id: 'cr-3', name: 'Cricket Stream 3', url: 'https://sportsurge.net/#/groups/0', language: 'EN', quality: 'HD' },
+  { id: 'cr-fsl', name: 'FreeStreamsLive', url: 'https://freestreams-live.my/', language: 'Multi', quality: 'HD' },
+  { id: 'cr-daddy', name: 'DaddyLive', url: 'https://thedaddy.li/', language: 'Multi', quality: 'HD' },
+  { id: 'cr-sportsbite', name: 'SportsBite', url: 'https://sportsbite.org/', language: 'Multi', quality: 'HD' },
+  { id: 'cr-roxie', name: 'RoxieStreams', url: 'https://roxiestreams.su/', language: 'Multi', quality: 'HD' },
+  { id: 'cr-vipleague', name: 'VIPLeague', url: 'https://vipleague.li/', language: 'Multi', quality: 'HD' },
+  { id: 'cr-streamfree', name: 'Streamfree', url: 'https://streamfree.top/', language: 'Multi', quality: 'HD' },
+  { id: 'cr-1', name: 'LiveTV', url: 'https://livetv.sx/enx/', language: 'Multi', quality: 'HD' },
+  { id: 'cr-2', name: 'VIPRow Cricket', url: 'https://www.viprow.nu/sports-cricket-online', language: 'Multi', quality: 'HD' },
 ];
 
 function mkFootballStreams(league: string): StreamSource[] {
-  return [
-    { id: `${league}-s1`, name: `${league} Stream 1`, url: 'https://livetv.sx/enx/', language: 'Multi', quality: 'HD' },
-    { id: `${league}-s2`, name: `${league} Stream 2`, url: 'https://www.viprow.nu/sports-football-online', language: 'EN', quality: 'HD' },
-    { id: `${league}-s3`, name: `${league} Stream 3`, url: 'https://sportsurge.net/#/groups/0', language: 'EN', quality: 'Auto' },
-  ];
+  return defaultFootballStreams.map((s) => ({ ...s, id: `${league}-${s.id}` }));
 }
 
 function mkCricketStreams(name: string): StreamSource[] {
-  return [
-    { id: `${name}-s1`, name: `${name} Stream 1`, url: 'https://livetv.sx/enx/', language: 'Multi', quality: 'HD' },
-    { id: `${name}-s2`, name: `${name} Stream 2`, url: 'https://www.viprow.nu/sports-cricket-online', language: 'EN', quality: 'HD' },
-    { id: `${name}-s3`, name: `${name} Stream 3`, url: 'https://sportsurge.net/#/groups/0', language: 'EN', quality: 'Auto' },
-  ];
+  return defaultCricketStreams.map((s) => ({ ...s, id: `${name}-${s.id}` }));
 }
 
 /* Sample / showcase fixtures. Dates are relative-ish examples; UI handles display gracefully. */

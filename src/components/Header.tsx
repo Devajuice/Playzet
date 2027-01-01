@@ -158,6 +158,18 @@ export default function Header() {
               <Trophy className="size-3.5" />
               Cricket
             </NavLink>
+            <NavLink
+              to="/live"
+              className={({ isActive }) =>
+                cn(
+                  'inline-flex items-center gap-2 rounded-full px-3 py-2 text-[12px] font-semibold tracking-[0.04em] uppercase transition-colors',
+                  isActive ? 'bg-veil/8 text-mist-50' : 'text-mist-400 hover:text-mist-50',
+                )
+              }
+            >
+              <Radio className="size-3.5" />
+              Live
+            </NavLink>
 
             <div
               className="relative"
@@ -263,6 +275,7 @@ export default function Header() {
                 <MobileLink to="/home" icon={Home} label="Home" />
                 <MobileLink to="/football" icon={CircleDot} label="Football" />
                 <MobileLink to="/cricket" icon={Trophy} label="Cricket" />
+                <MobileLink to="/live" icon={Radio} label="Live Sports" />
                 <MobileLink to="/f1" icon={Flag} label="Formula 1" />
               </div>
               <div className="space-y-1">

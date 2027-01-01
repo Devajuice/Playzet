@@ -72,6 +72,10 @@ export default function Home() {
                 <TvMinimalPlay className="size-4" />
                 Cricket
               </ButtonLink>
+              <ButtonLink to="/live" variant="ghost" size="lg">
+                <Radio className="size-4" />
+                Live sports
+              </ButtonLink>
               <ButtonLink to="/f1" variant="ghost" size="lg">
                 <Radio className="size-4" />
                 Formula 1
@@ -114,6 +118,19 @@ export default function Home() {
                     <ArrowRight className="size-4 text-mist-500 transition-transform group-hover:translate-x-0.5 group-hover:text-mist-200" />
                   </Link>
                 ))}
+                <Link
+                  to="/live"
+                  className="group flex items-center gap-3 rounded-lg border border-line/8 bg-veil/[0.03] px-3 py-3 transition-all hover:border-line/18 hover:bg-veil/[0.06]"
+                >
+                  <span className="flex size-9 items-center justify-center rounded-md bg-f1-red/15 text-[11px] font-black text-f1-red-bright">
+                    LV
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[13px] font-semibold text-mist-100 group-hover:text-mist-50">Live Sports</span>
+                    <span className="block truncate text-[11px] text-mist-500">All live networks & stream hubs</span>
+                  </span>
+                  <ArrowRight className="size-4 text-mist-500 transition-transform group-hover:translate-x-0.5 group-hover:text-mist-200" />
+                </Link>
               </div>
             </div>
 
@@ -148,7 +165,7 @@ export default function Home() {
       </section>
 
       {/* Sport cards */}
-      <section className="mt-4 grid gap-4 md:grid-cols-3">
+      <section className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <SportCard
           title="Football"
           description="Premier League, La Liga, Serie A, Bundesliga and MLS — all in one place."
@@ -162,6 +179,13 @@ export default function Home() {
           to="/cricket"
           accent="#4FD1FF"
           meta="4 competitions"
+        />
+        <SportCard
+          title="Live Sports"
+          description="Live networks for every sport — football, combat, motorsport and more, in one player."
+          to="/live"
+          accent="#D4FF5A"
+          meta="18+ sources"
         />
         <SportCard
           title="Formula 1"

@@ -5,6 +5,8 @@
     { "source": "/api/espn-site/(.*)", "destination": "https://site.api.espn.com/apis/site/v2/sports/$1" },
     { "source": "/api/espn/(.*)", "destination": "https://site.api.espn.com/apis/v2/sports/$1" },
     { "source": "/api/fotmob/(.*)", "destination": "https://www.fotmob.com/api/$1" },
+    { "source": "/api/crex/(.*)", "destination": "https://api.goscorer.com/api/v3/$1" },
+    { "source": "/api/crex-map/(.*)", "destination": "https://oc.crickapi.com/$1" },
     { "source": "/api/cricinfo/(.*)", "destination": "https://www.espncricinfo.com/$1" },
     { "source": "/((?!api/).*)", "destination": "/index.html" }
   ],

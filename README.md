@@ -38,7 +38,7 @@ Playzet is a multi-sport live streaming and sports hub built with React, TypeScr
 ## Data & live updates
 
 - **Football standings/fixtures:** FotMob (primary, proxied through `/api/fotmob/*`) with ESPN fallback (`/api/espn/*` and `/api/espn-site/*`) for reliability.
-- **Cricket fixtures:** ESPN cricket live feeds (scorepanel/league endpoints, proxied through `/api/espn-site/*`), filtered to international fixtures + IPL.
+- **Cricket fixtures:** Crex/goscorer (primary, proxied through `/api/crex/*` and `/api/crex-map/*`) with ESPN fallback (`/api/espn-site/*`) for reliability. Filtered to international fixtures + IPL.
 - **F1 data:** OpenF1 and Jolpica (proxied through `/api/openf1/*` and `/api/jolpica/*`).
 - **News/Highlights:** existing serverless/API handlers (`/api/news`, `/api/youtube`).
 

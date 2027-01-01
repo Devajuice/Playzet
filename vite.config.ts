@@ -41,6 +41,16 @@ const proxy = {
       'Origin': 'https://www.fotmob.com',
     },
   },
+  '/api/crex': {
+    target: 'https://api.goscorer.com/api/v3',
+    changeOrigin: true,
+    rewrite: (path: string) => path.replace(/^\/api\/crex/, ''),
+  },
+  '/api/crex-map': {
+    target: 'https://oc.crickapi.com',
+    changeOrigin: true,
+    rewrite: (path: string) => path.replace(/^\/api\/crex-map/, ''),
+  },
   '/api/cricinfo': {
     target: 'https://www.espncricinfo.com',
     changeOrigin: true,
