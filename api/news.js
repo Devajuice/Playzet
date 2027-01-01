@@ -46,7 +46,28 @@ let cache = null;
 let stale = null;
 
 function stripHtml(html) {
-  return html.replace(/<[^>]*>/g, '').replace(/&[^;]+;/g, ' ').trim();
+  let text = String(html ?? '');
+  // Remove script/style blocks entirely, then strip remaining tags repeatedly.
+  text = text.replace(/<script\b[^>]*>[\s\S]*?<\/script[^>]*>/gi, ' ');
+  text = text.replace(/<style\b[^>]*>[\s\S]*?<\/style[^>]*>/gi, ' ');
+
+  let previous;
+  do {
+    previous = text;
+    text = text.replace(/<[^>]*>/g, ' ');
+  } while (text !== previous);
+
+  // Decode a few common entities and collapse whitespace.
+  text = text
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&[^;]+;/g, ' ');
+
+  return text.replace(/\s+/g, ' ').trim();
 }
 
 function getImage(item) {
