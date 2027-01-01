@@ -29,7 +29,7 @@ applied at the call site in `src/components/ui/TrackMap.tsx`.
 
 ## Note
 
-F1TV is an independent, unofficial project. It is not associated with,
+Playzet is an independent, unofficial project. It is not associated with,
 endorsed by, or affiliated with Formula One Licensing BV, the FIA, or any
 Formula 1 circuit. Circuit geometry is factual data, but no claim of
 trademark ownership is made over any circuit name or logo.

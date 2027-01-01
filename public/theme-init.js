@@ -17,7 +17,7 @@
  */
 (function () {
   try {
-    var p = localStorage.getItem('f1tv:theme');
+    var p = localStorage.getItem('playzet:theme');
     if (p !== 'light' && p !== 'dark') {
       p = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
     }

@@ -43,7 +43,7 @@ export const TIME_ZONE_MODE_HINT: Record<TimeZoneMode, string> = {
   custom: 'Every time on the site uses one zone you choose.',
 };
 
-const STORAGE_KEY = 'f1tv:timezone';
+const STORAGE_KEY = 'playzet:timezone';
 
 interface TimeZoneContextValue {
   mode: TimeZoneMode;

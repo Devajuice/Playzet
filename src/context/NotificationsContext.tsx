@@ -34,8 +34,8 @@ const NotificationsContext = createContext<NotificationsContextValue | null>(
   null,
 );
 
-const OPT_IN_KEY = 'f1tv:notifications';
-const SENT_KEY = 'f1tv:notified';
+const OPT_IN_KEY = 'playzet:notifications';
+const SENT_KEY = 'playzet:notified';
 /** Fire the "starting soon" alert this many minutes before lights out. */
 const SOON_MINUTES = 5;
 
@@ -91,10 +91,10 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
 
   const test = useCallback(() => {
     if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
-    new Notification('F1TV notifications are on', {
+    new Notification('Playzet notifications are on', {
       body: 'You will get an alert before each session and when it goes live.',
       icon: '/favicon.svg',
-      tag: 'f1tv-test',
+      tag: 'playzet-test',
     });
   }, []);
 

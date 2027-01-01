@@ -342,11 +342,11 @@ function downloadICS(race: Race): void {
   const body = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//F1TV//Race Calendar//EN',
+    'PRODID:-//Playzet//Race Calendar//EN',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     'BEGIN:VEVENT',
-    `UID:${race.season}-${race.round}-${race.circuitId}@f1tv`,
+    `UID:${race.season}-${race.round}-${race.circuitId}@playzet`,
     `DTSTAMP:${icsTimestamp(new Date())}`,
     `DTSTART:${icsTimestamp(start)}`,
     `DTEND:${icsTimestamp(end)}`,

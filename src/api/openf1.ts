@@ -39,7 +39,7 @@ interface CacheEntry<T> {
 
 const memoryCache = new Map<string, CacheEntry<unknown>>();
 const MEMORY_TTL = 10 * 60 * 1000;
-const LS_PREFIX = 'f1tv-';
+const LS_PREFIX = 'playzet-';
 const LS_TTL = 24 * 60 * 60 * 1000;
 
 function readMemory<T>(key: string, ttl = MEMORY_TTL): T | undefined {

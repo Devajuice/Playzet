@@ -11,7 +11,7 @@ import type { ReactNode } from 'react';
 export type ThemePreference = 'dark' | 'light' | 'system';
 export type ResolvedTheme = 'dark' | 'light';
 
-const STORAGE_KEY = 'f1tv:theme';
+const STORAGE_KEY = 'playzet:theme';
 
 /** Chrome/address-bar tint per theme. Matches the canvas gradient stops. */
 const THEME_COLOR: Record<ResolvedTheme, string> = {

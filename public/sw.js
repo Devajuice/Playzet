@@ -1,6 +1,6 @@
-const VERSION = 'v4';
-const SHELL_CACHE = `f1tv-shell-${VERSION}`;
-const ASSET_CACHE = `f1tv-assets-${VERSION}`;
+const VERSION = 'v5';
+const SHELL_CACHE = `playzet-shell-${VERSION}`;
+const ASSET_CACHE = `playzet-assets-${VERSION}`;
 const SHELL_URL = '/index.html';
 const OFFLINE_URL = '/offline.html';
 
