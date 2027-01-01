@@ -58,14 +58,15 @@ function stripHtml(html) {
   } while (text !== previous);
 
   // Decode a few common entities and collapse whitespace.
+  // Decode &amp; last to avoid double-unescaping (e.g. &amp;lt; -> &lt; -> <).
   text = text
     .replace(/&nbsp;/gi, ' ')
-    .replace(/&amp;/gi, '&')
     .replace(/&quot;/gi, '"')
     .replace(/&#39;|&apos;/gi, "'")
-    .replace(/&lt;/gi, '<')
-    .replace(/&gt;/gi, '>')
-    .replace(/&[^;]+;/g, ' ');
+    .replace(/&lt;/gi, ' ')
+    .replace(/&gt;/gi, ' ')
+    .replace(/&[^;]+;/g, ' ')
+    .replace(/&amp;/gi, '&');
 
   return text.replace(/\s+/g, ' ').trim();
 }
