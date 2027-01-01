@@ -19,6 +19,21 @@ const proxy = {
     changeOrigin: true,
     rewrite: (path: string) => path.replace(/^\/api\/jolpica/, ''),
   },
+  '/api/espn-site': {
+    target: 'https://site.api.espn.com/apis/site/v2/sports',
+    changeOrigin: true,
+    rewrite: (path: string) => path.replace(/^\/api\/espn-site/, ''),
+  },
+  '/api/espn': {
+    target: 'https://site.api.espn.com/apis/v2/sports',
+    changeOrigin: true,
+    rewrite: (path: string) => path.replace(/^\/api\/espn/, ''),
+  },
+  '/api/cricinfo': {
+    target: 'https://www.espncricinfo.com',
+    changeOrigin: true,
+    rewrite: (path: string) => path.replace(/^\/api\/cricinfo/, ''),
+  },
 }
 
 /**

@@ -1,7 +1,7 @@
 {
-  "name": "F1TV — Live Formula 1 Streaming & Timing",
-  "short_name": "F1TV",
-  "description": "Live Formula 1 streams, session countdowns, live track weather, results, grid, standings and highlights.",
+  "name": "Playzet — Stream Every Sport Live",
+  "short_name": "Playzet",
+  "description": "Live sports streams for football, cricket and Formula 1. Leagues, matches, standings and live channels in one place.",
   "id": "/home",
   "start_url": "/home",
   "scope": "/",
@@ -19,7 +19,7 @@
   ],
   "shortcuts": [
     { "name": "Watch Live", "short_name": "Live", "url": "/stream" },
-    { "name": "Standings", "short_name": "Standings", "url": "/standings" },
-    { "name": "Calendar", "short_name": "Calendar", "url": "/calendar" }
+    { "name": "Football", "short_name": "Football", "url": "/football" },
+    { "name": "Cricket", "short_name": "Cricket", "url": "/cricket" }
   ]
 }

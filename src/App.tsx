@@ -8,10 +8,13 @@ import { NotificationsProvider } from './context/NotificationsContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { TimeZoneProvider } from './context/TimeZoneContext';
 import RouteFallback from './components/RouteFallback';
+import ChangelogPopup from './components/ChangelogPopup';
 
-/* Route-level code splitting: the initial bundle no longer carries the
-   player, the tables and the video grid. */
+/* Route-level code splitting */
 const Home = lazy(() => import('./pages/Home'));
+const Football = lazy(() => import('./pages/Football'));
+const Cricket = lazy(() => import('./pages/Cricket'));
+const F1Home = lazy(() => import('./pages/F1Home'));
 const Stream = lazy(() => import('./pages/Stream'));
 const Standings = lazy(() => import('./pages/Standings'));
 const RaceCalendar = lazy(() => import('./pages/RaceCalendar'));
@@ -59,7 +62,12 @@ function AppRoutes() {
             <Routes location={location}>
               <Route path="/" element={<Navigate to="/home" replace />} />
               <Route path="/home" element={<Home />} />
+              <Route path="/football" element={<Football />} />
+              <Route path="/cricket" element={<Cricket />} />
+              <Route path="/f1" element={<F1Home />} />
               <Route path="/stream" element={<Stream />} />
+
+              {/* F1 section */}
               <Route path="/standings" element={<Standings />} />
               <Route path="/calendar" element={<RaceCalendar />} />
               <Route path="/results" element={<RaceResults />} />
@@ -69,6 +77,7 @@ function AppRoutes() {
               <Route path="/drivers" element={<Drivers />} />
               <Route path="/highlights" element={<Highlights />} />
               <Route path="/news" element={<News />} />
+
               <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>
@@ -81,14 +90,13 @@ function AppRoutes() {
 export default function App() {
   return (
     <BrowserRouter>
-      {/* Theme is outermost: the providers below and every page read tokens
-          that it remaps, and the settings dialog writes to it. */}
       <ThemeProvider>
         <TimeZoneProvider>
           <SessionProvider>
             <NotificationsProvider>
               <AppRoutes />
               <BackToTop />
+              <ChangelogPopup />
             </NotificationsProvider>
           </SessionProvider>
         </TimeZoneProvider>

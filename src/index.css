@@ -121,9 +121,9 @@
   color-scheme: dark;
 
   /* ---- Brand ---- */
-  --pal-f1-red: #ff1801;
-  --pal-f1-red-bright: #ff3b2f;
-  --pal-f1-red-deep: #b50b00;
+  --pal-f1-red: #b8f500;
+  --pal-f1-red-bright: #d4ff4a;
+  --pal-f1-red-deep: #7ea800;
 
   /* ---- Surfaces ---- */
   --pal-ink-950: #050608;
