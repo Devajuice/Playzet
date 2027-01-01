@@ -1,12 +1,33 @@
 import type { StandingRow } from '../data/sports';
 
-const LEAGUE_ENDPOINTS: Record<string, string> = {
+const ESPN_LEAGUE_ENDPOINTS: Record<string, string> = {
   'premier-league': '/api/espn/soccer/eng.1/standings',
   'la-liga': '/api/espn/soccer/esp.1/standings',
   'serie-a': '/api/espn/soccer/ita.1/standings',
   'bundesliga': '/api/espn/soccer/ger.1/standings',
   'mls': '/api/espn/soccer/usa.1/standings',
   'saudi-pro-league': '/api/espn/soccer/ksa.1/standings',
+  'champions-league': '/api/espn/soccer/uefa.champions/standings',
+};
+
+const ESPN_SCOREBOARD_ENDPOINTS: Record<string, string> = {
+  'premier-league': '/api/espn-site/soccer/eng.1/scoreboard',
+  'la-liga': '/api/espn-site/soccer/esp.1/scoreboard',
+  'serie-a': '/api/espn-site/soccer/ita.1/scoreboard',
+  'bundesliga': '/api/espn-site/soccer/ger.1/scoreboard',
+  'mls': '/api/espn-site/soccer/usa.1/scoreboard',
+  'saudi-pro-league': '/api/espn-site/soccer/ksa.1/scoreboard',
+  'champions-league': '/api/espn-site/soccer/uefa.champions/scoreboard',
+};
+
+const FOTMOB_LEAGUE_IDS: Record<string, number> = {
+  'premier-league': 47,
+  'la-liga': 87,
+  'serie-a': 55,
+  'bundesliga': 54,
+  'mls': 130,
+  'saudi-pro-league': 536,
+  'champions-league': 42,
 };
 
 interface EspnStat {
@@ -48,15 +69,183 @@ function parseFootballStandings(entries: EspnEntry[]): StandingRow[] {
   });
 }
 
-export async function getFootballStandings(leagueId: string): Promise<StandingRow[]> {
-  const endpoint = LEAGUE_ENDPOINTS[leagueId];
+function parseEspnStandingsResponse(data: { children?: Array<{ standings?: { entries?: EspnEntry[] } }> }): StandingRow[] {
+  const entries = data.children?.flatMap((child) => child.standings?.entries ?? []) ?? [];
+  if (entries.length === 0) throw new Error('No standings available');
+  // If multiple groups (e.g. UCL), they were flattened; de-dupe by team+pos-like sequence by keeping order.
+  const rows = parseFootballStandings(entries);
+  // Keep it reasonable for group formats.
+  return rows.slice(0, 32);
+}
+
+async function getEspnFootballStandings(leagueId: string): Promise<StandingRow[]> {
+  const endpoint = ESPN_LEAGUE_ENDPOINTS[leagueId];
   if (!endpoint) throw new Error('Unknown league');
   const res = await fetch(endpoint);
   if (!res.ok) throw new Error(`Standings request failed (${res.status})`);
   const data = await res.json() as { children?: Array<{ standings?: { entries?: EspnEntry[] } }> };
-  const entries = data.children?.[0]?.standings?.entries ?? [];
-  if (entries.length === 0) throw new Error('No standings available');
-  return parseFootballStandings(entries);
+  return parseEspnStandingsResponse(data);
+}
+
+/* ------------------------------------------------------------------ */
+/* FotMob (unofficial API, best-effort with ESPN fallback)             */
+/* ------------------------------------------------------------------ */
+
+interface FotmobTableRow {
+  idx?: number;
+  name?: string;
+  shortName?: string;
+  played?: number;
+  wins?: number;
+  draws?: number;
+  losses?: number;
+  goalConDiff?: number;
+  pts?: number;
+}
+
+interface FotmobLeagueResponse {
+  table?: Array<{
+    data?: {
+      table?: { all?: FotmobTableRow[]; tables?: Array<{ all?: FotmobTableRow[] }> };
+      tables?: Array<{ table?: { all?: FotmobTableRow[] }; all?: FotmobTableRow[] }>;
+    };
+  }>;
+  matches?: {
+    allMatches?: FotmobMatch[];
+    data?: { allMatches?: FotmobMatch[] };
+  };
+  fixtures?: {
+    allMatches?: FotmobMatch[];
+  };
+}
+
+interface FotmobMatch {
+  id?: string | number;
+  pageUrl?: string;
+  home?: { id?: number; name?: string; shortName?: string; score?: number | string };
+  away?: { id?: number; name?: string; shortName?: string; score?: number | string };
+  status?: {
+    utcTime?: string;
+    finished?: boolean;
+    started?: boolean;
+    cancelled?: boolean;
+    scoreStr?: string;
+    reason?: { short?: string; long?: string };
+    liveTime?: { short?: string; long?: string };
+  };
+  timeTS?: number;
+}
+
+function fotmobLeagueUrl(leagueId: number): string {
+  return `/api/fotmob/leagues?id=${leagueId}&ccode3=INT`;
+}
+
+function formatGd(value: number | undefined): string {
+  if (value == null || !Number.isFinite(value)) return '0';
+  if (value > 0) return `+${value}`;
+  return String(value);
+}
+
+function parseFotmobStandings(data: FotmobLeagueResponse): StandingRow[] {
+  const tableBlock = data.table?.[0]?.data;
+  const all =
+    tableBlock?.table?.all ??
+    tableBlock?.table?.tables?.flatMap((t) => t.all ?? []) ??
+    tableBlock?.tables?.flatMap((t) => t.table?.all ?? t.all ?? []) ??
+    [];
+
+  if (!all.length) throw new Error('No FotMob standings available');
+
+  return all.slice(0, 32).map((row, i) => ({
+    pos: row.idx ?? i + 1,
+    team: row.name || row.shortName || 'Team',
+    played: row.played ?? 0,
+    won: row.wins ?? 0,
+    drawn: row.draws ?? 0,
+    lost: row.losses ?? 0,
+    gd: formatGd(row.goalConDiff),
+    points: row.pts ?? 0,
+  }));
+}
+
+function fotmobMatchStatus(m: FotmobMatch): 'live' | 'upcoming' | 'finished' {
+  const s = m.status;
+  if (s?.cancelled) return 'finished';
+  if (s?.finished) return 'finished';
+  if (s?.started && !s?.finished) return 'live';
+  return 'upcoming';
+}
+
+function parseFotmobMatches(data: FotmobLeagueResponse, leagueId: string): LiveMatch[] {
+  const matches =
+    data.matches?.allMatches ??
+    data.matches?.data?.allMatches ??
+    data.fixtures?.allMatches ??
+    [];
+
+  if (!matches.length) throw new Error('No FotMob fixtures available');
+
+  const mapped = matches.map((m) => {
+    const status = fotmobMatchStatus(m);
+    const homeScore = m.home?.score;
+    const awayScore = m.away?.score;
+    const scoreStr = m.status?.scoreStr;
+    const score =
+      status !== 'upcoming'
+        ? (scoreStr && scoreStr.includes('-')
+            ? scoreStr.replace(/\s*-\s*/, ' - ')
+            : (homeScore != null && awayScore != null ? `${homeScore} - ${awayScore}` : undefined))
+        : undefined;
+
+    const date = m.status?.utcTime
+      ? new Date(m.status.utcTime).toISOString()
+      : (m.timeTS ? new Date(m.timeTS).toISOString() : new Date().toISOString());
+
+    const note = m.status?.reason?.short || m.status?.liveTime?.short || undefined;
+
+    return {
+      id: String(m.id ?? `${leagueId}-${date}-${m.home?.name}-${m.away?.name}`),
+      home: m.home?.name || m.home?.shortName || 'Home',
+      away: m.away?.name || m.away?.shortName || 'Away',
+      date,
+      venue: '',
+      status,
+      score,
+      note,
+      leagueId,
+    } satisfies LiveMatch;
+  });
+
+  const cutoff = Date.now() - 2 * 24 * 3600_000;
+  const filtered = mapped
+    .filter((m) => {
+      const t = new Date(m.date).getTime();
+      return m.status === 'live' || m.status === 'upcoming' || t >= cutoff;
+    })
+    .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+
+  if (filtered.length === 0) throw new Error('No FotMob fixtures available');
+  return filtered.slice(0, 20);
+}
+
+async function getFotmobLeagueData(leagueId: string): Promise<FotmobLeagueResponse> {
+  const fotmobId = FOTMOB_LEAGUE_IDS[leagueId];
+  if (!fotmobId) throw new Error('Unknown FotMob league');
+  const res = await fetch(fotmobLeagueUrl(fotmobId), {
+    headers: { Accept: 'application/json' },
+  });
+  if (!res.ok) throw new Error(`FotMob request failed (${res.status})`);
+  return await res.json() as FotmobLeagueResponse;
+}
+
+export async function getFootballStandings(leagueId: string): Promise<StandingRow[]> {
+  // Prefer FotMob (requested), fall back to ESPN for reliability.
+  try {
+    const data = await getFotmobLeagueData(leagueId);
+    return parseFotmobStandings(data);
+  } catch {
+    return getEspnFootballStandings(leagueId);
+  }
 }
 
 export async function getIplStandings(): Promise<StandingRow[]> {
@@ -101,15 +290,6 @@ export interface LiveMatch {
   note?: string;
   leagueId: string;
 }
-
-const SCOREBOARD_ENDPOINTS: Record<string, string> = {
-  'premier-league': '/api/espn-site/soccer/eng.1/scoreboard',
-  'la-liga': '/api/espn-site/soccer/esp.1/scoreboard',
-  'serie-a': '/api/espn-site/soccer/ita.1/scoreboard',
-  'bundesliga': '/api/espn-site/soccer/ger.1/scoreboard',
-  'mls': '/api/espn-site/soccer/usa.1/scoreboard',
-  'saudi-pro-league': '/api/espn-site/soccer/ksa.1/scoreboard',
-};
 
 interface EspnCompetitor {
   homeAway?: string;
@@ -183,8 +363,8 @@ async function fetchScoreboardEvents(endpoint: string, date?: string): Promise<E
   return data.events ?? [];
 }
 
-export async function getFootballMatches(leagueId: string): Promise<LiveMatch[]> {
-  const endpoint = SCOREBOARD_ENDPOINTS[leagueId];
+async function getEspnFootballMatches(leagueId: string): Promise<LiveMatch[]> {
+  const endpoint = ESPN_SCOREBOARD_ENDPOINTS[leagueId];
   if (!endpoint) throw new Error('Unknown league');
 
   const res = await fetch(endpoint);
@@ -222,6 +402,16 @@ export async function getFootballMatches(leagueId: string): Promise<LiveMatch[]>
   });
   if (filtered.length === 0) throw new Error('No fixtures available');
   return filtered.slice(0, 20);
+}
+
+export async function getFootballMatches(leagueId: string): Promise<LiveMatch[]> {
+  // Prefer FotMob (requested), fall back to ESPN for reliability.
+  try {
+    const data = await getFotmobLeagueData(leagueId);
+    return parseFotmobMatches(data, leagueId);
+  } catch {
+    return getEspnFootballMatches(leagueId);
+  }
 }
 
 export interface LiveCricketMatch {

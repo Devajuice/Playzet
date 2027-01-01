@@ -5,7 +5,7 @@ Playzet is a multi-sport live streaming and sports hub built with React, TypeScr
 ## What’s inside
 
 - **Playzet home** — a redesigned sports hub with quick access to Football, Cricket, and Formula 1.
-- **Football** — league pages for **Premier League, La Liga, Serie A, Bundesliga, MLS, and Saudi Pro League** with:
+- **Football** — league pages for **Premier League, La Liga, Serie A, Bundesliga, MLS, Saudi Pro League, and UEFA Champions League** with:
   - auto-updating standings
   - auto-updating upcoming/live fixtures
   - league tables and match tables
@@ -37,7 +37,7 @@ Playzet is a multi-sport live streaming and sports hub built with React, TypeScr
 
 ## Data & live updates
 
-- **Football standings/fixtures:** ESPN public APIs (proxied through same-origin `/api/espn/*` and `/api/espn-site/*`).
+- **Football standings/fixtures:** FotMob (primary, proxied through `/api/fotmob/*`) with ESPN fallback (`/api/espn/*` and `/api/espn-site/*`) for reliability.
 - **Cricket fixtures:** ESPN cricket live feeds (scorepanel/league endpoints, proxied through `/api/espn-site/*`), filtered to international fixtures + IPL.
 - **F1 data:** OpenF1 and Jolpica (proxied through `/api/openf1/*` and `/api/jolpica/*`).
 - **News/Highlights:** existing serverless/API handlers (`/api/news`, `/api/youtube`).

@@ -8,6 +8,13 @@ type ChangelogEntry = {
 
 const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v2.2',
+    changes: [
+      'UEFA Champions League added to Football, with standings, fixtures, and streams.',
+      'Football live standings and fixtures now use FotMob as the primary data source, with ESPN fallback for reliability.',
+    ],
+  },
+  {
     version: 'v2.1',
     changes: [
       'Saudi Pro League added to Football, with live standings, fixtures, and streams.',

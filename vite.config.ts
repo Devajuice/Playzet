@@ -29,6 +29,18 @@ const proxy = {
     changeOrigin: true,
     rewrite: (path: string) => path.replace(/^\/api\/espn/, ''),
   },
+  '/api/fotmob': {
+    target: 'https://www.fotmob.com/api',
+    changeOrigin: true,
+    rewrite: (path: string) => path.replace(/^\/api\/fotmob/, ''),
+    headers: {
+      'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+      'Accept': 'application/json, text/plain, */*',
+      'Accept-Language': 'en-US,en;q=0.9',
+      'Referer': 'https://www.fotmob.com/',
+      'Origin': 'https://www.fotmob.com',
+    },
+  },
   '/api/cricinfo': {
     target: 'https://www.espncricinfo.com',
     changeOrigin: true,

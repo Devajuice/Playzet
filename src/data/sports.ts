@@ -74,6 +74,7 @@ export const footballLeagues: League[] = [
   { id: 'bundesliga', sport: 'football', name: 'Bundesliga', shortName: 'BUN', country: 'Germany', color: '#D20515', description: 'German top flight — intensity, fans, and relentless pace.', badge: 'BL', format: 'League' },
   { id: 'mls', sport: 'football', name: 'Major League Soccer', shortName: 'MLS', country: 'USA', color: '#1A3D6E', description: 'North America’s premier soccer league — growing fast.', badge: 'MLS', format: 'League' },
   { id: 'saudi-pro-league', sport: 'football', name: 'Saudi Pro League', shortName: 'SPL', country: 'Saudi Arabia', color: '#1A8F4C', description: 'Saudi Arabia’s top flight — star power and a new era of football.', badge: 'SPL', format: 'League' },
+  { id: 'champions-league', sport: 'football', name: 'UEFA Champions League', shortName: 'UCL', country: 'Europe', color: '#2A4FA0', description: "Europe's elite club competition — where the best meet.", badge: 'UCL', format: 'Cup' },
 ];
 
 export const cricketCompetitions: League[] = [
@@ -127,6 +128,8 @@ export const footballMatches: Match[] = [
   { id: 'mls-2', sport: 'football', leagueId: 'mls', home: 'LAFC', away: 'Seattle Sounders', date: '2027-01-05T03:00:00Z', venue: 'BMO Stadium', status: 'upcoming', streams: mkFootballStreams('MLS') },
   { id: 'spl-1', sport: 'football', leagueId: 'saudi-pro-league', home: 'Al Hilal', away: 'Al Nassr', date: '2027-01-04T17:00:00Z', venue: 'Kingdom Arena', status: 'upcoming', note: 'Riyadh Derby', streams: mkFootballStreams('SPL') },
   { id: 'spl-2', sport: 'football', leagueId: 'saudi-pro-league', home: 'Al Ahli', away: 'Al Ittihad', date: '2027-01-05T17:00:00Z', venue: 'King Abdullah Sports City', status: 'upcoming', note: 'Jeddah Derby', streams: mkFootballStreams('SPL') },
+  { id: 'ucl-1', sport: 'football', leagueId: 'champions-league', home: 'Real Madrid', away: 'Manchester City', date: '2027-01-06T20:00:00Z', venue: 'Santiago Bernabéu', status: 'upcoming', note: 'League phase', streams: mkFootballStreams('UCL') },
+  { id: 'ucl-2', sport: 'football', leagueId: 'champions-league', home: 'Bayern Munich', away: 'Paris Saint-Germain', date: '2027-01-07T20:00:00Z', venue: 'Allianz Arena', status: 'upcoming', note: 'League phase', streams: mkFootballStreams('UCL') },
 ];
 
 export const footballStandings: Record<string, StandingRow[]> = {
@@ -174,6 +177,16 @@ export const footballStandings: Record<string, StandingRow[]> = {
     { pos: 3, team: 'Al Ahli', played: 17, won: 11, drawn: 3, lost: 3, gd: '+18', points: 36, form: ['W','D','W','W','L'] },
     { pos: 4, team: 'Al Ittihad', played: 17, won: 9, drawn: 4, lost: 4, gd: '+10', points: 31, form: ['D','W','L','W','D'] },
     { pos: 5, team: 'Al Ettifaq', played: 17, won: 8, drawn: 5, lost: 4, gd: '+6', points: 29, form: ['W','D','D','W','L'] },
+  ],
+  'champions-league': [
+    { pos: 1, team: 'Liverpool', played: 6, won: 5, drawn: 0, lost: 1, gd: '+10', points: 15 },
+    { pos: 2, team: 'Barcelona', played: 6, won: 5, drawn: 0, lost: 1, gd: '+11', points: 15 },
+    { pos: 3, team: 'Arsenal', played: 6, won: 4, drawn: 1, lost: 1, gd: '+9', points: 13 },
+    { pos: 4, team: 'Bayer Leverkusen', played: 6, won: 4, drawn: 1, lost: 1, gd: '+7', points: 13 },
+    { pos: 5, team: 'Inter', played: 6, won: 4, drawn: 1, lost: 1, gd: '+6', points: 13 },
+    { pos: 6, team: 'Real Madrid', played: 6, won: 4, drawn: 0, lost: 2, gd: '+6', points: 12 },
+    { pos: 7, team: 'Bayern Munich', played: 6, won: 4, drawn: 0, lost: 2, gd: '+5', points: 12 },
+    { pos: 8, team: 'AC Milan', played: 6, won: 4, drawn: 0, lost: 2, gd: '+4', points: 12 },
   ],
 };
 
