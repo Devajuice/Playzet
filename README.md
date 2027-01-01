@@ -5,7 +5,7 @@ Playzet is a multi-sport live streaming and sports hub built with React, TypeScr
 ## What’s inside
 
 - **Playzet home** — a redesigned sports hub with quick access to Football, Cricket, and Formula 1.
-- **Football** — league pages for **Premier League, La Liga, Serie A, Bundesliga, and MLS** with:
+- **Football** — league pages for **Premier League, La Liga, Serie A, Bundesliga, MLS, and Saudi Pro League** with:
   - auto-updating standings
   - auto-updating upcoming/live fixtures
   - league tables and match tables
